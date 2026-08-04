@@ -1,0 +1,33 @@
+name: Build Fuling Teacher Report
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'artifacts/build_fuling_teacher_report_20260804.py'
+      - '.github/workflows/build_fuling_teacher_report_20260804.yml'
+  workflow_dispatch:
+
+jobs:
+  build-docx:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install python-docx
+      - name: Build Word report
+        run: python artifacts/build_fuling_teacher_report_20260804.py
+      - name: Upload Word report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuling-teacher-report-docx
+          path: artifacts/具身智能技术赋能涪陵榨菜一二三产业融合发展调研报告.docx
+          if-no-files-found: error
+          retention-days: 7
