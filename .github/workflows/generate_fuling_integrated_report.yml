@@ -1,14 +1,11 @@
 name: Generate Fuling Integrated Report
 
 on:
-  push:
+  pull_request:
     paths:
       - 'tools/generate_fuling_integrated_report.py'
       - '.github/workflows/generate_fuling_integrated_report.yml'
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
@@ -24,13 +21,6 @@ jobs:
         run: pip install python-docx
       - name: Generate Word document
         run: python tools/generate_fuling_integrated_report.py
-      - name: Commit Word document
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/*.docx
-          git commit -m "Generate integrated Fuling report" || exit 0
-          git push
       - name: Upload Word document
         uses: actions/upload-artifact@v4
         with:
