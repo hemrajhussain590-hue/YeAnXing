@@ -1,0 +1,36 @@
+name: Generate Fuling DOCX
+
+on:
+  pull_request:
+    paths:
+      - 'generate_fuling_report.py'
+      - '.github/workflows/generate_fuling_report.yml'
+
+jobs:
+  build-docx:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install python-docx matplotlib
+      - name: Generate report
+        run: python generate_fuling_report.py
+      - name: Prepare DOCX package as artifact root
+        run: |
+          rm -rf artifact_pkg
+          mkdir artifact_pkg
+          cd artifact_pkg
+          unzip ../fuling_embodied_ai_objective_report.docx
+      - name: Upload DOCX package
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuling-embodied-ai-objective-report-docx
+          path: artifact_pkg/
+          include-hidden-files: true
+          retention-days: 7
