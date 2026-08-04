@@ -1,0 +1,22 @@
+name: Build Fuling Objective Report
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install python-docx matplotlib
+      - run: python tools/build_fuling_objective_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuling-objective-word-report
+          path: output/具身智能技术在涪陵榨菜一二三产业融合发展中的应用调研资料报告_客观数据版.docx
+          if-no-files-found: error
