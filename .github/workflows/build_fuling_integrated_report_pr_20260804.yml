@@ -1,0 +1,29 @@
+name: Build Fuling Integrated Report PR
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-docx:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install python-docx
+      - name: Build Word document
+        run: python artifacts/build_fuling_integrated_report_20260804.py
+      - name: Upload Word document
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuling-integrated-report-docx
+          path: artifacts/具身智能技术赋能涪陵榨菜一二三产业融合发展调研报告_整合深化版.docx
+          if-no-files-found: error
+          retention-days: 7
