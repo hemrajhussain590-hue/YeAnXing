@@ -1,0 +1,55 @@
+name: Build Objective Fuling Word Report
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build_fuling_objective_report_main.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Chinese fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          fc-cache -f -v
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install python-docx matplotlib
+
+      - name: Download report builder
+        run: |
+          curl -L 'https://raw.githubusercontent.com/hemrajhussain590-hue/YeAnXing/chatgpt-fuling-objective-report-20260804/tools/build_fuling_objective_report.py' -o /tmp/build_fuling_objective_report.py
+
+      - name: Build Word report
+        run: python /tmp/build_fuling_objective_report.py
+
+      - name: Upload Word report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 具身智能技术在涪陵榨菜一二三产业融合发展中的应用调研资料报告_客观资料版
+          path: artifacts/具身智能技术在涪陵榨菜一二三产业融合发展中的应用调研资料报告_客观资料版.docx
+          if-no-files-found: error
+
+      - name: Commit generated Word report
+        run: |
+          git config user.name 'ChatGPT Artifact Builder'
+          git config user.email 'chatgpt-artifact-builder@users.noreply.github.com'
+          git add artifacts/*.docx artifacts/*.png
+          git commit -m 'Generate objective Fuling Word report [skip ci]' || exit 0
+          git push
