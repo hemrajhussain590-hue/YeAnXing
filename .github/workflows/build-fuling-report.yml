@@ -1,0 +1,32 @@
+name: Build Fuling Research Report
+
+on:
+  pull_request:
+    paths:
+      - 'report_builder/**'
+      - '.github/workflows/build-fuling-report.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install python-docx
+      - name: Build Word report
+        run: python report_builder/build_report.py
+      - name: Upload Word document
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuling-objective-research-report
+          path: report_builder/output/*.docx
+          if-no-files-found: error
+          retention-days: 90
